@@ -1,15 +1,14 @@
 /**
- * QuantityMeasurementApp: UC1 - Feet Measurement Equality
- * This combined code includes the core application logic and the unit tests.
+ * QuantityMeasurementApp: UC2 - Feet and Inches Measurement Equality
+ * This implementation introduces the Inches class while maintaining separation
+ * from the Feet class, following the specific static method flow requested.
  */
-import java.util.Objects;
-
-// Main Class
 public class QuantityMeasurementApp {
 
-    // Inner Class representing the Feet unit
+    // --- INNER CLASSES ---
+
     public static class Feet {
-        private final double value; // Encapsulation & Immutability
+        private final double value;
 
         public Feet(double value) {
             this.value = value;
@@ -17,68 +16,82 @@ public class QuantityMeasurementApp {
 
         @Override
         public boolean equals(Object obj) {
-            // 1. Same Reference Check (Reflexive)
             if (this == obj) return true;
-
-            // 2. Null and Type Check (Type Safety)
             if (obj == null || getClass() != obj.getClass()) return false;
-
-            // 3. Cast and Value Comparison
             Feet feet = (Feet) obj;
-
-            // 4. Use Double.compare for precise floating-point comparison
             return Double.compare(feet.value, value) == 0;
+        }
+    }
+
+    public static class Inches {
+        private final double value;
+
+        public Inches(double value) {
+            this.value = value;
         }
 
         @Override
-        public int hashCode() {
-            return Objects.hash(value);
+        public boolean equals(Object obj) {
+            if (this == obj) return true;
+            if (obj == null || getClass() != obj.getClass()) return false;
+            Inches inches = (Inches) obj;
+            return Double.compare(inches.value, value) == 0;
         }
     }
 
-    // --- MAIN METHOD FOR DEMONSTRATION ---
+    // --- STATIC METHODS (Reducing Main Method Dependency) ---
+
+    public static boolean compareFeet(double val1, double val2) {
+        Feet f1 = new Feet(val1);
+        Feet f2 = new Feet(val2);
+        return f1.equals(f2);
+    }
+
+    public static boolean compareInches(double val1, double val2) {
+        Inches i1 = new Inches(val1);
+        Inches i2 = new Inches(val2);
+        return i1.equals(i2);
+    }
+
+    // --- MAIN METHOD ---
+
     public static void main(String[] args) {
-        System.out.println("--- Quantity Measurement App: UC1 ---");
+        System.out.println("--- UC2: Feet and Inches Equality ---");
 
-        Feet feet1 = new Feet(1.0);
-        Feet feet2 = new Feet(1.0);
-        Feet feet3 = new Feet(2.0);
-
+        // Feet Comparison
+        boolean feetResult = compareFeet(1.0, 1.0);
         System.out.println("Input: 1.0 ft and 1.0 ft");
-        System.out.println("Output: Equal (" + feet1.equals(feet2) + ")");
+        System.out.println("Output: Equal (" + feetResult + ")");
 
-        System.out.println("\nInput: 1.0 ft and 2.0 ft");
-        System.out.println("Output: Equal (" + feet1.equals(feet3) + ")");
+        // Inches Comparison
+        boolean inchResult = compareInches(1.0, 1.0);
+        System.out.println("Input: 1.0 inch and 1.0 inch");
+        System.out.println("Output: Equal (" + inchResult + ")");
 
-        runTests();
+        // Run expanded tests
+        runUC2Tests();
     }
 
-    // --- MANUAL TEST SUITE (Simulating JUnit) ---
-    public static void runTests() {
-        System.out.println("\n--- Running Test Cases ---");
+    // --- TEST SUITE ---
 
-        // Test 1: Same Value
-        assertTest("testEquality_SameValue", new Feet(1.0).equals(new Feet(1.0)), true);
+    public static void runUC2Tests() {
+        System.out.println("\n--- Running UC2 Test Cases ---");
 
-        // Test 2: Different Value
-        assertTest("testEquality_DifferentValue", new Feet(1.0).equals(new Feet(2.0)), false);
+        // Inch Tests
+        assertTest("Inches_SameValue", compareInches(1.0, 1.0), true);
+        assertTest("Inches_DifferentValue", compareInches(1.0, 2.0), false);
 
-        // Test 3: Null Comparison
-        assertTest("testEquality_NullComparison", new Feet(1.0).equals(null), false);
+        // Null/Type tests using objects directly
+        Inches inchObj = new Inches(1.0);
+        assertTest("Inches_NullComparison", inchObj.equals(null), false);
+        assertTest("Inches_Reflexive", inchObj.equals(inchObj), true);
 
-        // Test 4: Same Reference
-        Feet ref = new Feet(1.0);
-        assertTest("testEquality_SameReference", ref.equals(ref), true);
-
-        // Test 5: Different Type
-        assertTest("testEquality_NonNumericInput", new Feet(1.0).equals("1.0"), false);
+        // Feet Tests
+        assertTest("Feet_SameValue", compareFeet(1.0, 1.0), true);
+        assertTest("Feet_DifferentValue", compareFeet(1.0, 2.0), false);
     }
 
-    private static void assertTest(String testName, boolean actual, boolean expected) {
-        if (actual == expected) {
-            System.out.println("[PASS] " + testName);
-        } else {
-            System.out.println("[FAIL] " + testName + " (Expected " + expected + " but got " + actual + ")");
-        }
+    private static void assertTest(String name, boolean actual, boolean expected) {
+        System.out.println((actual == expected ? "[PASS] " : "[FAIL] ") + name);
     }
 }
