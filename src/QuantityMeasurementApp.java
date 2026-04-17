@@ -1,94 +1,87 @@
-/**
- * QuantityMeasurementApp: UC2 - Feet and Inches Measurement Equality
- * This implementation introduces the Inches class while maintaining separation
- * from the Feet class, following the specific static method flow requested.
- */
+import java.util.Objects;
+
 public class QuantityMeasurementApp {
 
-    // --- INNER CLASSES ---
+    // Step 1: LengthUnit Enum to store conversion factors relative to a base unit (Inches)
+    public enum LengthUnit {
+        FEET(12.0), INCH(1.0);
 
-    public static class Feet {
+        public final double conversionFactor;
+
+        LengthUnit(double conversionFactor) {
+            this.conversionFactor = conversionFactor;
+        }
+    }
+
+    // Step 2: Generic QuantityLength Class
+    public static class QuantityLength {
         private final double value;
+        private final LengthUnit unit;
 
-        public Feet(double value) {
+        public QuantityLength(double value, LengthUnit unit) {
+            if (unit == null) {
+                throw new IllegalArgumentException("Unit cannot be null");
+            }
             this.value = value;
+            this.unit = unit;
         }
 
         @Override
         public boolean equals(Object obj) {
-            if (this == obj) return true;
-            if (obj == null || getClass() != obj.getClass()) return false;
-            Feet feet = (Feet) obj;
-            return Double.compare(feet.value, value) == 0;
-        }
-    }
+            if (this == obj) return true; // Reflexive
+            if (obj == null || getClass() != obj.getClass()) return false; // Type/Null Safety
 
-    public static class Inches {
-        private final double value;
+            QuantityLength that = (QuantityLength) obj;
 
-        public Inches(double value) {
-            this.value = value;
+            // Convert both values to base unit (Inches) for comparison
+            double value1 = this.value * this.unit.conversionFactor;
+            double value2 = that.value * that.unit.conversionFactor;
+
+            return Double.compare(value1, value2) == 0;
         }
 
         @Override
-        public boolean equals(Object obj) {
-            if (this == obj) return true;
-            if (obj == null || getClass() != obj.getClass()) return false;
-            Inches inches = (Inches) obj;
-            return Double.compare(inches.value, value) == 0;
+        public int hashCode() {
+            return Objects.hash(value * unit.conversionFactor);
         }
     }
 
-    // --- STATIC METHODS (Reducing Main Method Dependency) ---
-
-    public static boolean compareFeet(double val1, double val2) {
-        Feet f1 = new Feet(val1);
-        Feet f2 = new Feet(val2);
-        return f1.equals(f2);
-    }
-
-    public static boolean compareInches(double val1, double val2) {
-        Inches i1 = new Inches(val1);
-        Inches i2 = new Inches(val2);
-        return i1.equals(i2);
-    }
-
-    // --- MAIN METHOD ---
-
+    // Main Method to demonstrate functionality
     public static void main(String[] args) {
-        System.out.println("--- UC2: Feet and Inches Equality ---");
+        System.out.println("--- UC3: Generic Quantity Class (DRY) ---");
 
-        // Feet Comparison
-        boolean feetResult = compareFeet(1.0, 1.0);
-        System.out.println("Input: 1.0 ft and 1.0 ft");
-        System.out.println("Output: Equal (" + feetResult + ")");
+        QuantityLength oneFeet = new QuantityLength(1.0, LengthUnit.FEET);
+        QuantityLength twelveInches = new QuantityLength(12.0, LengthUnit.INCH);
+        QuantityLength oneInch = new QuantityLength(1.0, LengthUnit.INCH);
 
-        // Inches Comparison
-        boolean inchResult = compareInches(1.0, 1.0);
+        System.out.println("Input: 1.0 ft and 12.0 inches");
+        System.out.println("Output: Equal (" + oneFeet.equals(twelveInches) + ")");
+
         System.out.println("Input: 1.0 inch and 1.0 inch");
-        System.out.println("Output: Equal (" + inchResult + ")");
+        System.out.println("Output: Equal (" + oneInch.equals(new QuantityLength(1.0, LengthUnit.INCH)) + ")");
 
-        // Run expanded tests
-        runUC2Tests();
+        runUC3Tests();
     }
 
-    // --- TEST SUITE ---
+    // Manual Test Suite
+    public static void runUC3Tests() {
+        System.out.println("\n--- Running UC3 Test Cases ---");
 
-    public static void runUC2Tests() {
-        System.out.println("\n--- Running UC2 Test Cases ---");
+        // Same Unit Equality
+        assertTest("FeetToFeet_SameValue", new QuantityLength(1.0, LengthUnit.FEET).equals(new QuantityLength(1.0, LengthUnit.FEET)), true);
+        assertTest("InchToInch_SameValue", new QuantityLength(1.0, LengthUnit.INCH).equals(new QuantityLength(1.0, LengthUnit.INCH)), true);
 
-        // Inch Tests
-        assertTest("Inches_SameValue", compareInches(1.0, 1.0), true);
-        assertTest("Inches_DifferentValue", compareInches(1.0, 2.0), false);
+        // Cross-Unit Equality
+        assertTest("FeetToInch_Equivalent", new QuantityLength(1.0, LengthUnit.FEET).equals(new QuantityLength(12.0, LengthUnit.INCH)), true);
+        assertTest("InchToFeet_Equivalent", new QuantityLength(12.0, LengthUnit.INCH).equals(new QuantityLength(1.0, LengthUnit.FEET)), true);
 
-        // Null/Type tests using objects directly
-        Inches inchObj = new Inches(1.0);
-        assertTest("Inches_NullComparison", inchObj.equals(null), false);
-        assertTest("Inches_Reflexive", inchObj.equals(inchObj), true);
+        // Different Values
+        assertTest("FeetToFeet_DifferentValue", new QuantityLength(1.0, LengthUnit.FEET).equals(new QuantityLength(2.0, LengthUnit.FEET)), false);
 
-        // Feet Tests
-        assertTest("Feet_SameValue", compareFeet(1.0, 1.0), true);
-        assertTest("Feet_DifferentValue", compareFeet(1.0, 2.0), false);
+        // Safety Checks
+        QuantityLength q = new QuantityLength(1.0, LengthUnit.FEET);
+        assertTest("NullComparison", q.equals(null), false);
+        assertTest("SameReference", q.equals(q), true);
     }
 
     private static void assertTest(String name, boolean actual, boolean expected) {
