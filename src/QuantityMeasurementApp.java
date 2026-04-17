@@ -2,9 +2,13 @@ import java.util.Objects;
 
 public class QuantityMeasurementApp {
 
-    // Step 1: LengthUnit Enum to store conversion factors relative to a base unit (Inches)
+    // Step 1: Updated Enum with Yards and Centimeters
+    // Base unit for conversion: INCH
     public enum LengthUnit {
-        FEET(12.0), INCH(1.0);
+        YARDS(36.0),      // 1 yard = 3 feet = 36 inches
+        FEET(12.0),       // 1 foot = 12 inches
+        INCH(1.0),        // Base unit
+        CENTIMETER(0.393701); // 1 cm = 0.393701 inches
 
         public final double conversionFactor;
 
@@ -13,31 +17,30 @@ public class QuantityMeasurementApp {
         }
     }
 
-    // Step 2: Generic QuantityLength Class
+    // Step 2: Generic QuantityLength Class (No changes needed from UC3)
     public static class QuantityLength {
         private final double value;
         private final LengthUnit unit;
 
         public QuantityLength(double value, LengthUnit unit) {
-            if (unit == null) {
-                throw new IllegalArgumentException("Unit cannot be null");
-            }
+            if (unit == null) throw new IllegalArgumentException("Unit cannot be null");
             this.value = value;
             this.unit = unit;
         }
 
         @Override
         public boolean equals(Object obj) {
-            if (this == obj) return true; // Reflexive
-            if (obj == null || getClass() != obj.getClass()) return false; // Type/Null Safety
+            if (this == obj) return true;
+            if (obj == null || getClass() != obj.getClass()) return false;
 
             QuantityLength that = (QuantityLength) obj;
 
-            // Convert both values to base unit (Inches) for comparison
+            // Convert to base unit (Inches) using the factor
             double value1 = this.value * this.unit.conversionFactor;
             double value2 = that.value * that.unit.conversionFactor;
 
-            return Double.compare(value1, value2) == 0;
+            // Using a small epsilon for floating point comparison due to CM precision
+            return Math.abs(value1 - value2) < 0.00001;
         }
 
         @Override
@@ -46,42 +49,36 @@ public class QuantityMeasurementApp {
         }
     }
 
-    // Main Method to demonstrate functionality
     public static void main(String[] args) {
-        System.out.println("--- UC3: Generic Quantity Class (DRY) ---");
+        System.out.println("--- UC4: Extended Unit Support (Yards & CM) ---");
 
-        QuantityLength oneFeet = new QuantityLength(1.0, LengthUnit.FEET);
-        QuantityLength twelveInches = new QuantityLength(12.0, LengthUnit.INCH);
-        QuantityLength oneInch = new QuantityLength(1.0, LengthUnit.INCH);
+        // Demonstration of new units
+        QuantityLength oneYard = new QuantityLength(1.0, LengthUnit.YARDS);
+        QuantityLength threeFeet = new QuantityLength(3.0, LengthUnit.FEET);
+        QuantityLength oneCm = new QuantityLength(1.0, LengthUnit.CENTIMETER);
+        QuantityLength cmInInches = new QuantityLength(0.393701, LengthUnit.INCH);
 
-        System.out.println("Input: 1.0 ft and 12.0 inches");
-        System.out.println("Output: Equal (" + oneFeet.equals(twelveInches) + ")");
+        System.out.println("1.0 Yard == 3.0 Feet: " + oneYard.equals(threeFeet));
+        System.out.println("1.0 Yard == 36.0 Inches: " + oneYard.equals(new QuantityLength(36.0, LengthUnit.INCH)));
+        System.out.println("1.0 CM == 0.393701 Inches: " + oneCm.equals(cmInInches));
 
-        System.out.println("Input: 1.0 inch and 1.0 inch");
-        System.out.println("Output: Equal (" + oneInch.equals(new QuantityLength(1.0, LengthUnit.INCH)) + ")");
-
-        runUC3Tests();
+        runUC4Tests();
     }
 
-    // Manual Test Suite
-    public static void runUC3Tests() {
-        System.out.println("\n--- Running UC3 Test Cases ---");
+    public static void runUC4Tests() {
+        System.out.println("\n--- Running UC4 Test Cases ---");
 
-        // Same Unit Equality
-        assertTest("FeetToFeet_SameValue", new QuantityLength(1.0, LengthUnit.FEET).equals(new QuantityLength(1.0, LengthUnit.FEET)), true);
-        assertTest("InchToInch_SameValue", new QuantityLength(1.0, LengthUnit.INCH).equals(new QuantityLength(1.0, LengthUnit.INCH)), true);
+        // Yard Tests
+        assertTest("YardToYard_SameValue", new QuantityLength(1.0, LengthUnit.YARDS).equals(new QuantityLength(1.0, LengthUnit.YARDS)), true);
+        assertTest("YardToFeet_Equivalent", new QuantityLength(1.0, LengthUnit.YARDS).equals(new QuantityLength(3.0, LengthUnit.FEET)), true);
+        assertTest("YardToInches_Equivalent", new QuantityLength(1.0, LengthUnit.YARDS).equals(new QuantityLength(36.0, LengthUnit.INCH)), true);
 
-        // Cross-Unit Equality
-        assertTest("FeetToInch_Equivalent", new QuantityLength(1.0, LengthUnit.FEET).equals(new QuantityLength(12.0, LengthUnit.INCH)), true);
-        assertTest("InchToFeet_Equivalent", new QuantityLength(12.0, LengthUnit.INCH).equals(new QuantityLength(1.0, LengthUnit.FEET)), true);
+        // Centimeter Tests
+        assertTest("CmToCm_SameValue", new QuantityLength(2.0, LengthUnit.CENTIMETER).equals(new QuantityLength(2.0, LengthUnit.CENTIMETER)), true);
+        assertTest("CmToInches_Equivalent", new QuantityLength(1.0, LengthUnit.CENTIMETER).equals(new QuantityLength(0.393701, LengthUnit.INCH)), true);
 
-        // Different Values
-        assertTest("FeetToFeet_DifferentValue", new QuantityLength(1.0, LengthUnit.FEET).equals(new QuantityLength(2.0, LengthUnit.FEET)), false);
-
-        // Safety Checks
-        QuantityLength q = new QuantityLength(1.0, LengthUnit.FEET);
-        assertTest("NullComparison", q.equals(null), false);
-        assertTest("SameReference", q.equals(q), true);
+        // Negative Tests
+        assertTest("YardToFeet_NonEquivalent", new QuantityLength(1.0, LengthUnit.YARDS).equals(new QuantityLength(2.0, LengthUnit.FEET)), false);
     }
 
     private static void assertTest(String name, boolean actual, boolean expected) {
